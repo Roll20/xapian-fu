@@ -30,12 +30,9 @@ module XapianFu
 
     # Read and parse the stop words file for the given language, returning an array of words
     def self.stop_words_for(lang)
-      raise UnsupportedStopperLanguage, lang.to_s unless File.exists?(stop_words_filename(lang))
+      raise UnsupportedStopperLanguage, lang.to_s unless File.exist?(stop_words_filename(lang))
       words = []
-      # Open files with correct encoding in Ruby 1.9
-      open_args = [stop_words_filename(lang), "r"]
-      open_args << { :encoding => "UTF-8" } if String.new.respond_to? :encoding
-      open(*open_args) do |f|
+      File.open(stop_words_filename(lang), "r", encoding: "UTF-8") do |f|
         while line = f.readline rescue nil
           words << line.split(" ", 2).first.downcase.strip  unless line =~ /^ +|^$|^\|/
         end
